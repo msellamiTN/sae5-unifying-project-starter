@@ -47,7 +47,7 @@ Les étudiants suivent les étapes dans leur propre dépôt, exécutent les exem
 - [Méthode Agentic AI commune](agentic-engineering/index.md)
 - [Catalogue des trois projets](scenarios/index.md)
 - [Évaluation et observabilité](agentic-engineering/evaluation-observability.md)
-- [Starter code du Tool Gateway](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/common/README.md)
+- [Starters exécutables des trois projets](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/README.md)
 - [Roadmap 15 semaines](roadmap.md)
 - [Guide étudiant](student-handbook.md)
 - [Évaluation](assessment.md)
