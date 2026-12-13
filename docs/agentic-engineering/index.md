@@ -127,4 +127,4 @@ Le cours reste indépendant des fournisseurs. Les implémentations peuvent utili
 
 - [Sécurité et DevSecOps des agents](security-devsecops.md)
 - [Évaluation, tests adversariaux et observabilité](evaluation-observability.md)
-- [Exemple de code : passerelle sécurisée d'outils](../../examples/agentic/common/README.md)
+- [Exemple de code : passerelle sécurisée d'outils](../https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/common/README.md)
