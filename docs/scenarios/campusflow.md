@@ -16,6 +16,8 @@ Construire un assistant multi-agent qui transforme une demande en langage nature
 
 **Stack de référence :** Python 3.12, FastAPI, Pydantic, PostgreSQL, pytest, Docker Compose. L'appel au modèle est encapsulé derrière une interface fournisseur ; le TP commence avec un agent simulé déterministe.
 
+**Code de départ exécutable :** [CampusFlow Agent — source et tests](https://github.com/msellamiTN/sae5-unifying-project-starter/tree/main/examples/agentic/campusflow) · [catalogue des tools](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/campusflow/tool-catalog.yaml).
+
 ## Architecture cible
 
 ![CampusFlow Agent architecture](../assets/diagrams/campusflow-agent.svg)
