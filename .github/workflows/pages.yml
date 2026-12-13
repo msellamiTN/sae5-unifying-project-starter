@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Test secure Agentic AI Tool Gateway
+        run: python -m unittest discover -s examples/agentic/common -p 'test_*.py' -v
       - run: pip install -r requirements.txt
       - run: mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3
