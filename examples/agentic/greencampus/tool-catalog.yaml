@@ -1,0 +1,24 @@
+version: 1
+tools:
+  - name: telemetry.query
+    mode: read
+    risk: low
+    scopes: [telemetry:read]
+    approval: none
+  - name: anomaly.evaluate
+    mode: compute
+    risk: low
+    scopes: [anomaly:evaluate]
+    approval: none
+  - name: ticket.prepare
+    mode: prepare
+    risk: medium
+    scopes: [ticket:prepare]
+    approval: none
+  - name: hvac.action.simulate
+    mode: simulate
+    risk: critical
+    scopes: [facility:simulate]
+    approval: explicit_operator_approval
+    max_calls_per_incident: 1
+  # Real actuator integration is out of scope for the student project.
