@@ -1,51 +1,48 @@
 # Unifying Capstone Project
 ## ECUE U5.4.1 — SAÉ 5 | S5 GLSI & IADS
 
-> Un cours orienté projets : trois scénarios fil rouge, chacun guidé à travers les 14 phases de l'ingénierie logicielle, Data/AI et systèmes distribués.
+> Cours orienté projets Agentic AI : trois applications multi-agents complètes, guidées phase par phase, avec architecture, outils, code, diagrammes, tests, sécurité et AgentSecOps.
 
 [![Deploy course](https://github.com/msellamiTN/sae5-unifying-project-starter/actions/workflows/pages.yml/badge.svg)](https://github.com/msellamiTN/sae5-unifying-project-starter/actions/workflows/pages.yml)
 
-## Accès rapide
+## Ouvrir les projets
 
-- [Ouvrir le cours](https://msellamitn.github.io/sae5-unifying-project-starter/)
-- [Choisir un scénario — guide de méthode](docs/scenarios/index.md)
-- [A — CampusFlow : réservation de salles (GLSI)](docs/scenarios/campusflow.md)
-- [B — StudentPulse : analyse et aide à l'accompagnement (IADS)](docs/scenarios/studentpulse.md)
-- [C — GreenCampus : télémétrie et anomalies (hybride)](docs/scenarios/greencampus.md)
-- [Roadmap 15 semaines](docs/roadmap.md)
-- [Guide étudiant](docs/student-handbook.md)
-- [Guide enseignant](docs/instructor-handbook.md)
-- [Standards d'ingénierie](docs/engineering-standards.md)
-- [Référentiel d'évaluation](docs/assessment.md)
+- [Cours publié](https://msellamitn.github.io/sae5-unifying-project-starter/)
+- [A — CampusFlow Agent (GLSI)](docs/scenarios/campusflow.md) — réservation assistée et contrôlée.
+- [B — StudentPulse Agent (IADS)](docs/scenarios/studentpulse.md) — analyse sourcée et préparation d'accompagnement sous supervision.
+- [C — GreenCampus EnergyOps (GLSI + IADS)](docs/scenarios/greencampus.md) — investigation énergétique et actions proposées sous approbation.
+- [Méthode Agentic AI](docs/agentic-engineering/index.md)
+- [Sécurité Agentic AI / AgentSecOps](docs/agentic-engineering/security-devsecops.md)
+- [Évaluation et observabilité](docs/agentic-engineering/evaluation-observability.md)
+- [Starter code Tool Gateway](examples/agentic/common/README.md)
 
-## La méthode
+## Contenu de chaque scénario
 
-Les trois scénarios traversent les mêmes phases : orientation, découverte, exigences, état de l'art, Scrum, architecture, spécialisation, environnement, implémentation, tests, DevSecOps/MLOps, gouvernance/éco-conception, observabilité, livraison.
+Les trois projets sont guidés à travers 14 phases : cadrage, découverte, exigences, état de l'art, Scrum, architecture multi-agent, conception métier et sécurité, environnement, implémentation pas à pas, tests et red team, CI/CD AgentSecOps, conformité, observabilité, livraison et soutenance.
 
-Chaque phase donne des actions à exécuter, des artefacts à produire et des critères de vérification. Les étudiants réalisent le travail dans leur propre dépôt, adaptent le scénario à leur sujet et conservent les preuves (commits, tests, ADR, rapports, démonstrations).
+Chaque scénario inclut des diagrammes Mermaid (architecture et séquence), un diagramme d'architecture SVG, des contrats de tools, des exemples de code et des contrôles de validation. Les étudiants doivent adapter les scénarios à leur propre sujet et produire leurs preuves dans leur dépôt.
 
-Les scénarios sont des supports pédagogiques. Les données, règles métier, seuils et hypothèses illustratifs doivent être validés avant d'être traités comme des faits. StudentPulse et GreenCampus utilisent des données synthétiques ou explicitement autorisées.
+## Principe d'architecture et de sécurité
 
-## Structure du dépôt
+**Le modèle propose. L'orchestrateur contrôle le flux. Le Tool Gateway et le Policy Engine décident. Les APIs métier exécutent avec des privilèges minimaux. L'humain approuve les actions à impact.**
+
+## Structure
 
 ```text
-.
-├── README.md
-├── mkdocs.yml
-├── requirements.txt
-├── docs/
-│   ├── index.md
-│   ├── roadmap.md
-│   ├── student-handbook.md
-│   ├── instructor-handbook.md
-│   ├── modules/          # concepts et méthodes par compétence
-│   ├── scenarios/        # trois guides complets, 14 phases chacun
-│   ├── labs/             # ateliers ciblés
-│   ├── templates/        # modèles de livrables
-│   └── examples/         # exemples d'architecture et cas
-└── .github/workflows/
-    ├── pages.yml
-    └── docs-check.yml
+docs/
+├── agentic-engineering/  # architecture, AgentSecOps, évaluation
+├── scenarios/            # trois projets complets, 14 phases chacun
+├── assets/diagrams/      # SVG d'architecture
+├── modules/              # concepts et compétences
+├── labs/                 # ateliers
+└── templates/            # modèles de livrables
+
+examples/
+└── agentic/
+    ├── common/            # Tool Gateway Python + tests
+    ├── campusflow/        # catalogue de tools
+    ├── studentpulse/      # catalogue de tools
+    └── greencampus/       # catalogue de tools
 ```
 
 ## Démarrage local
@@ -61,14 +58,17 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
+Tester le starter de sécurité :
+
+```bash
+cd examples/agentic/common
+python -m unittest -v
+```
+
 ## Publication GitHub Pages
 
-1. Dans GitHub → Settings → Pages, choisir **GitHub Actions** comme source.
-2. Le workflow `pages.yml` construit le site MkDocs et publie le dossier `site/`.
-3. Vérifier l'état du workflow dans l'onglet Actions et l'URL dans Settings → Pages.
+Le workflow `.github/workflows/pages.yml` construit MkDocs en mode strict et publie le dossier `site/`. La source Pages doit être réglée sur **GitHub Actions**.
 
 ## Philosophie pédagogique
 
-**Comprendre → Observer → Réaliser → Adapter → Vérifier → Décider → Faire relire.**
-
-Aucun choix d'architecture ou de technologie n'est accepté sans besoin identifié, alternative considérée et justification traçable. Aucun livrable n'est terminé sans preuve ou démonstration.
+Un agent n'est pas ajouté par effet de mode. Sa valeur doit être démontrée face à un workflow déterministe. Les sorties du modèle sont non fiables ; chaque tool doit être typé, autorisé côté serveur et testé. Aucune action critique ne peut être exécutée sur la seule base d'une réponse du modèle.
