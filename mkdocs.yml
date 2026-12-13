@@ -55,11 +55,15 @@ markdown_extensions:
 
 nav:
   - Accueil: index.md
-  - Projets fil rouge:
-      - Vue d'ensemble et méthode: scenarios/index.md
-      - A — CampusFlow (GLSI): scenarios/campusflow.md
-      - B — StudentPulse (IADS): scenarios/studentpulse.md
-      - C — GreenCampus (hybride): scenarios/greencampus.md
+  - Projets Agentic AI:
+      - Méthode commune: agentic-engineering/index.md
+      - AgentSecOps & sécurité: agentic-engineering/security-devsecops.md
+      - Évaluation & observabilité: agentic-engineering/evaluation-observability.md
+      - A — CampusFlow Agent: scenarios/campusflow.md
+      - B — StudentPulse Agent: scenarios/studentpulse.md
+      - C — GreenCampus EnergyOps: scenarios/greencampus.md
+  - Démarche projet:
+      - Vue d'ensemble des scénarios: scenarios/index.md
   - Parcours:
       - Roadmap 15 semaines: roadmap.md
       - Guide étudiant: student-handbook.md
