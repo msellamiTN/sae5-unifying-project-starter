@@ -1,190 +1,235 @@
-# Scénario C — GreenCampus : suivi énergétique et détection d'anomalies (hybride GLSI + IADS)
+# GreenCampus EnergyOps — plateforme Agentic AI d'investigation énergétique (GLSI + IADS)
 
-## 0. Brief du projet
+## Projet à réaliser
 
-Un campus veut mieux comprendre la consommation énergétique de certains bâtiments et détecter des comportements inhabituels afin d'aider les équipes techniques à investiguer. Le projet simule des capteurs ou compteurs ; il ne prétend pas représenter des mesures réelles.
+Construire une plateforme multi-agent qui surveille des télémétries synthétiques, détecte des anomalies, rassemble des éléments de diagnostic et propose des actions à un opérateur. Les agents peuvent lire et analyser ; les actions de contrôle physique (HVAC, consignes, arrêt) sont **désactivées dans le MVP** ou simulées avec approbation explicite et limites strictes.
 
-**Produit cible :** générateur de télémétrie synthétique, ingestion, stockage de séries temporelles, API/tableau de bord, détection de règles ou anomalies et alertes destinées à un opérateur humain.
+**Agents :**
+- **Telemetry Agent :** vérifie qualité, fraîcheur et cohérence des mesures.
+- **Anomaly Agent :** exécute des règles ou modèles de détection bornés.
+- **Investigation Agent :** rassemble contexte, historique et causes possibles, sans affirmer une causalité non prouvée.
+- **Action Planner Agent :** prépare une proposition d'action et son impact estimé.
+- **Orchestrateur / Policy Engine :** contrôle tools, budgets, scopes et approbations.
+- **Human operator :** décide des interventions.
 
-**MVP :** trois bâtiments simulés, plusieurs points de mesure, ingestion horodatée, validation, agrégations, visualisation et détection d'anomalies simples.  
-**Stack possible :** Python, FastAPI, PostgreSQL/TimescaleDB ou stockage simple, Pandas, scikit-learn optionnel, Docker Compose, pytest et GitHub Actions.
+**Stack possible :** Python 3.12, FastAPI, PostgreSQL/TimescaleDB ou stockage relationnel, Pandas, pytest, Docker Compose, OpenTelemetry. Les mesures sont générées par un simulateur déterministe.
 
-## Phase 00 — Orientation et équipe
+## Architecture cible
 
-1. Constituez quatre rôles : coordination produit, backend/ingestion, data/analytics, qualité/DevSecOps.
-2. Créez le dépôt et les répertoires `simulator/`, `ingestion/`, `api/`, `analytics/`, `tests/`, `docs/`, `infra/`.
-3. Définissez les règles de données : télémétrie synthétique, horodatage UTC, unités explicites, aucun identifiant personnel.
-4. Définissez la DoD : message ingéré, validé, persisté, visible et testé ; alerte expliquée ; pipeline reproductible.
-5. Créez le board et attribuez les responsabilités.
-6. **Preuve :** dépôt, structure, rôles, DoD.
+![GreenCampus EnergyOps architecture](../assets/diagrams/greencampus-energyops.svg)
+
+```mermaid
+flowchart LR
+  SIM[Simulateur IoT] --> ING[Ingestion API]
+  ING --> VAL[Validation / stockage]
+  VAL --> TS[(Time-series store)]
+  TS --> TEL[Telemetry Agent]
+  TEL --> AN[Anomaly Agent]
+  AN --> INV[Investigation Agent]
+  INV --> PLAN[Action Planner Agent]
+  PLAN --> GW[Tool Gateway]
+  GW --> POL[Policy Engine]
+  POL -->|lecture autorisée| DATA[Historique / métadonnées]
+  POL -->|approbation requise| HUMAN[Opérateur]
+  HUMAN -->|accord explicite| SIMACT[Action simulée]
+  ORCH[Orchestrateur] -. contrôle état/budget .-> TEL
+  ORCH -. contrôle état/budget .-> AN
+  ORCH -. contrôle état/budget .-> INV
+  ORCH -. contrôle état/budget .-> PLAN
+  GW --> AUDIT[Audit / observabilité]
+```
+
+## Phase 00 — Cadrage et équipe
+
+1. Créez les répertoires `simulator/`, `ingestion/`, `agents/`, `tools/`, `policies/`, `evals/`, `tests/`, `infra/`.
+2. Attribuez les rôles : coordination, ingestion/API, analytics/agents, sécurité/observabilité.
+3. Définissez les limites : données synthétiques, aucune commande physique réelle, actions simulées uniquement.
+4. Définissez les budgets : fréquence, taille des messages, nombre d'appels, coût et durée maximale d'une investigation.
+5. Définissez la DoD Agentic AI et le processus d'approbation.
+6. **Preuve :** dépôt, rôles, règles de sécurité et limites opérationnelles.
 
 ## Phase 01 — Découverte
 
-1. Écrivez le problème : « Les équipes ne disposent pas toujours d'une vue consolidée et exploitable de la consommation et des événements inhabituels. »
-2. Identifiez opérateur, responsable énergie, direction, équipe IT et propriétaire des bâtiments.
-3. Préparez les questions : quelles décisions sont prises ? à quelle fréquence ? quelles unités ? quelle granularité ? quels événements expliquent les pics ? quelles interventions sont possibles ?
-4. Distinguez mesure réelle, donnée simulée, estimation et hypothèse.
-5. Décrivez le flux actuel et le flux cible : capteur/compteur → collecte → validation → stockage → indicateur → investigation.
-6. Définissez la valeur attendue : visibilité, délai de détection ou réduction d'investigations inutiles ; ne promettez pas une économie d'énergie non mesurée.
-
-**Livrables :** problem statement, acteurs, flux AS-IS/TO-BE, hypothèses, risques.
+1. Interrogez les opérateurs sur les anomalies pertinentes, les procédures d'investigation et les coûts d'une fausse alerte.
+2. Identifiez les capteurs, unités, fréquences, retards et trous de données.
+3. Décrivez les actions possibles : inspecter, comparer, ouvrir un ticket, proposer un réglage. Classez leur impact.
+4. Séparez diagnostic, recommandation et action physique.
+5. Comparez seuils déterministes, dashboard, assistant RAG et agents spécialisés.
+6. Justifiez les agents par le besoin d'orchestrer plusieurs outils et preuves, pas par effet de mode.
+7. **Livrables :** problem statement, acteurs, flux, hypothèses, registre des risques.
 
 ## Phase 02 — Exigences
 
-1. Définissez les entités : Building, Meter, Reading, Alert, Acknowledgement.
-2. Spécifiez les champs : meter_id, timestamp UTC, value, unit, quality/status et source_version.
-3. Définissez les règles de validation : unité connue, timestamp valide, valeur non négative si le domaine le justifie, doublons et retard.
-4. Définissez les fonctions : ingérer, consulter une période, agréger par bâtiment, afficher un événement, acquitter une alerte.
-5. Définissez les exigences qualité : fraîcheur, débit attendu, latence, disponibilité, perte tolérée et conservation. Choisissez des seuils pédagogiques mesurables.
-6. Définissez les critères d'anomalie : règle métier ou écart statistique ; l'alerte est une aide à l'investigation, pas un diagnostic automatique.
-7. Reliez chaque exigence à un test.
-
-**Exemple :** Given une mesure déjà reçue avec le même meter_id et timestamp, When le même message est rejoué, Then le système applique la règle d'idempotence et ne double pas l'agrégat.
-
-**Livrables :** exigences, dictionnaire, contrat de message, critères d'acceptation.
+1. Définissez les messages : meter_id, timestamp UTC, value, unit, quality, source_version.
+2. Définissez les fonctions : ingérer, valider, détecter, investiguer, proposer, acquitter.
+3. Définissez les SLO pédagogiques : fraîcheur, latence, taux d'ingestion, tolérance aux doublons et disponibilité.
+4. Définissez les critères de détection : précision/rappel sur anomalies injectées, faux positifs par bâtiment et délai.
+5. Définissez les exigences agentiques : sources obligatoires, hypothèses explicites, pas de causalité sans preuve, abstention en cas de données insuffisantes.
+6. Définissez les scopes lecture, acquittement, création de ticket et contrôle physique séparément.
+7. **Livrables :** exigences, schéma de télémétrie, SLO, matrice de permissions.
 
 ## Phase 03 — État de l'art
 
-1. Comparez au moins cinq approches : tableur, supervision bâtiment, base relationnelle, base time-series, plateforme IoT, règles statiques et détection statistique.
-2. Comparez protocoles d'ingestion, stockage, visualisation, gestion des retards, coût et complexité opérationnelle.
-3. Évaluez règles métier, seuils saisonniers, moyenne glissante et modèles d'anomalie simples.
-4. Identifiez les besoins qui ne sont pas couverts par les outils existants et les intégrations nécessaires.
-5. Justifiez le périmètre du MVP ; ne déployez pas de broker distribué si un générateur batch suffit pour démontrer les exigences.
-6. Référencez les sources et date de consultation.
+1. Comparez règles, statistiques glissantes, Isolation Forest (optionnel), alerting traditionnel, RAG et agents.
+2. Comparez batch, API synchrone et architecture événementielle.
+3. Définissez une baseline déterministe avant modèle ML.
+4. Évaluez le coût de fausses alertes et les conséquences d'une action incorrecte.
+5. Choisissez une architecture simple correspondant au volume du simulateur.
+6. **Livrables :** benchmark, baseline, ADR et périmètre MVP.
 
-**Livrables :** comparaison, synthèse et choix de l'approche MVP.
+## Phase 04 — Scrum et backlog
 
-## Phase 04 — Scrum et pilotage
+1. Epics : simulation, ingestion, qualité, détection, investigation, plan d'action, validation humaine, observabilité, sécurité.
+2. Construisez un chemin vertical : mesure simulée → API → stockage → alerte → investigation.
+3. Ajoutez des stories pour les événements dupliqués, tardifs et invalides.
+4. Ajoutez des tests de prompt injection dans les métadonnées et descriptions de capteurs.
+5. Planifiez les actions simulées uniquement après que le pipeline de lecture et d'approbation soit stable.
+6. **Livrables :** backlog, sprints, contrats de données et jeu d'évaluation.
 
-1. Créez les Epics : simulateur, ingestion, persistance, API, agrégation, détection, dashboard, observabilité.
-2. Priorisez le chemin vertical : générer une mesure → l'ingérer → la stocker → la consulter.
-3. Définissez les critères d'acceptation de chaque story.
-4. Planifiez les incréments et identifiez les dépendances entre équipes GLSI et IADS.
-5. Utilisez des contrats de données partagés pour éviter que chaque sous-équipe invente son format.
-6. En Sprint Review, montrez des données réellement traversant le pipeline, et pas seulement des diagrammes.
+## Phase 05 — Architecture et séquence
 
-**Livrables :** backlog, contrats partagés, plan de sprint, board.
+1. Définissez les composants ingestion, stockage, agents, tool gateway, policy, dashboard et audit.
+2. Définissez l'état d'incident : `OBSERVED`, `VALIDATED`, `ANOMALY_CANDIDATE`, `INVESTIGATING`, `PROPOSAL_READY`, `AWAITING_APPROVAL`, `CLOSED`.
+3. Définissez tools : `telemetry.query`, `asset.metadata.read`, `anomaly.evaluate`, `ticket.prepare`, `hvac.action.simulate`.
+4. Les tools de lecture sont séparés des tools de mutation ; le modèle ne peut pas construire une requête SQL libre.
+5. Définissez l'idempotence, les limites de débit, les timeouts et les mécanismes de reprise.
+6. Définissez la provenance de chaque élément d'investigation : intervalle, meter_id, requête, version et source.
+7. **Livrables :** architecture, séquence, contrats, state machine et ADR.
 
-## Phase 05 — Architecture
+### Séquence de détection et proposition
 
-1. Dessinez les contextes : simulateur, ingestion/API, stockage, moteur d'analyse, tableau de bord et opérateur.
-2. Comparez architecture simple batch/API et architecture événementielle avec broker.
-3. Choisissez selon débit, latence, tolérance à la perte, complexité et compétences disponibles.
-4. Définissez les contrats : schéma JSON versionné, clé d'idempotence, timestamp UTC et unités.
-5. Définissez la stratégie de persistance et de rétention ; documentez indexation et agrégations.
-6. Définissez les frontières de confiance et secrets entre composants.
-7. Rédigez les ADR et diagrammes de séquence, composants et déploiement.
-
-**Flux de référence :**
 ```mermaid
-flowchart LR
-  SIM[Simulateur] --> ING[Ingestion API]
-  ING --> VAL[Validation / idempotence]
-  VAL --> TS[(Stockage temporel)]
-  TS --> AGG[Agrégations]
-  TS --> DET[Détection]
-  AGG --> UI[Dashboard]
-  DET --> ALERT[Alertes]
-  ALERT --> OPS[Opérateur]
+sequenceDiagram
+  autonumber
+  participant S as Simulateur
+  participant I as Ingestion API
+  participant O as Orchestrateur
+  participant T as Telemetry Agent
+  participant A as Anomaly Agent
+  participant V as Investigation Agent
+  participant P as Action Planner
+  participant G as Tool Gateway
+  participant H as Opérateur
+  participant L as Audit
+
+  S->>I: Mesure horodatée
+  I->>I: Valider schéma, unité, idempotence
+  I-->>O: Nouvel événement accepté
+  O->>T: Contrôler qualité et fraîcheur
+  T->>G: telemetry.query
+  G-->>T: Mesures + provenance
+  T-->>O: Qualité validée
+  O->>A: Évaluer anomalie
+  A-->>O: Signal + méthode + limites
+  O->>V: Investiguer contexte
+  V->>G: asset.metadata.read / telemetry.query
+  G-->>V: Historique autorisé
+  V-->>O: Hypothèses classées et sources
+  O->>P: Préparer action sans exécuter
+  P-->>O: Proposition + impact + incertitude
+  O->>H: Présenter dossier
+  H->>O: Approuver / rejeter / demander plus d'infos
+  O->>G: hvac.action.simulate si approuvé
+  G->>L: Audit complet
+  G-->>O: Résultat simulé
 ```
 
-**Livrables :** diagrammes, contrat, modèle de données, ADR.
+## Phase 06 — Conception GLSI + IADS + AgentSecOps
 
-## Phase 06 — Conception hybride GLSI + IADS
+1. Implémentez l'ingestion et la validation des événements sans LLM.
+2. Construisez les fonctions de détection déterministes ; mesurez-les sur anomalies synthétiques connues.
+3. Exposez des tools de lecture à requêtes prédéfinies et bornées.
+4. Ajoutez Investigation Agent qui doit citer les fenêtres temporelles et les signaux utilisés.
+5. Ajoutez Action Planner qui ne peut produire qu'un objet `ActionProposal`, jamais un appel direct à un actionneur.
+6. Appliquez une policy distincte pour lecture, ticket, acquittement et contrôle.
+7. Protégez contre injection indirecte dans labels, métadonnées, tickets et documents récupérés.
+8. Ajoutez un kill switch pour tous les tools mutateurs.
+9. **Livrables :** API, pipeline data, tools, policy, tests de résilience et d'accès.
 
-1. **Partie GLSI :** définissez les endpoints d'ingestion et de consultation, l'authentification des producteurs et la gestion des erreurs.
-2. Implémentez la validation de schéma, l'idempotence et le traitement des messages invalides.
-3. Définissez les règles de résilience : timeout, retry borné, file de quarantaine ou journal d'erreurs selon l'architecture.
-4. **Partie IADS :** définissez les agrégations temporelles, fenêtres, valeurs manquantes et méthode de détection.
-5. Commencez par une règle de seuil contextualisée ou une baseline statistique ; ajoutez un modèle uniquement si un protocole de validation existe.
-6. Séparez les responsabilités : le moteur produit un signal documenté ; l'opérateur décide de l'action.
-7. Définissez les tests de contrat entre producteurs, ingestion, stockage et analytics.
+## Phase 07 — Environnement
 
-**Livrables :** OpenAPI, schéma de message, pipeline d'analyse, règles/baseline et tests de contrat.
+1. Installez Python, Git, Docker ; verrouillez les dépendances.
+2. Créez un simulateur déterministe avec graine fixe et anomalies connues.
+3. Lancez API et stockage via Docker Compose.
+4. Configurez les profils de capteurs synthétiques et unités.
+5. Créez comptes opérateur, analyste et service d'ingestion avec permissions séparées.
+6. Ajoutez des secrets de test non sensibles ; configurez le secret manager pour staging.
+7. **Livrables :** compose, simulateur, configuration, comptes de test et scripts.
 
-## Phase 07 — Préparer l'environnement
+## Phase 08 — Implémentation pas à pas
 
-1. Installez Python, Git et Docker ; consignez les versions.
-2. Créez l'environnement virtuel et verrouillez les dépendances.
-3. Ajoutez Docker Compose pour API et stockage local.
-4. Créez un simulateur déterministe avec graine fixe : profils journaliers, variations et quelques anomalies artificielles connues.
-5. Marquez ces anomalies comme injections synthétiques destinées à tester le pipeline, pas comme vérités terrain.
-6. Créez les commandes `make setup`, `make simulate`, `make up`, `make test`.
-7. Vérifiez que le simulateur produit le même jeu avec la même graine.
+1. Générer des mesures normales et les persister.
+2. Injecter des doublons, retards, trous et valeurs hors plage.
+3. Construire les agrégats et un endpoint de consultation.
+4. Implémenter une détection baseline avec seuils explicites ; documenter la méthode.
+5. Ajouter Anomaly Agent qui explique le signal à partir du résultat structuré.
+6. Ajouter Investigation Agent qui récupère historique et métadonnées autorisés.
+7. Ajouter Action Planner qui génère une proposition structurée avec risques et incertitudes.
+8. Ajouter la revue opérateur et une action simulée non connectée à un équipement réel.
+9. **Livrable :** une investigation complète de l'événement à la proposition approuvée.
 
-**Livrables :** environnement, compose, simulateur, documentation.
+### Exemple de contrat d'action
 
-## Phase 08 — Implémentation par incréments verticaux
+```python
+from pydantic import BaseModel, Field
+from typing import Literal
 
-1. Incrément 1 : générer un événement JSON valide et le valider localement.
-2. Incrément 2 : envoyer l'événement à l'API et vérifier le code de réponse.
-3. Incrément 3 : persister et relire une mesure par compteur et période.
-4. Incrément 4 : traiter doublons, événements tardifs et données invalides.
-5. Incrément 5 : calculer agrégations et indicateurs par bâtiment.
-6. Incrément 6 : produire des alertes explicables à partir de règles ou d'une baseline.
-7. Incrément 7 : afficher séries temporelles et alertes ; permettre l'acquittement.
-8. À chaque étape, garder une démo reproductible avec un jeu synthétique versionné.
+class ActionProposal(BaseModel):
+    asset_id: str
+    action: Literal["inspect", "create_ticket", "simulate_setpoint"]
+    rationale_source_ids: list[str] = Field(min_length=1)
+    expected_effect: str
+    uncertainty: str
+    requires_human_approval: bool = True
+```
 
-**Livrables :** code, API, stockage, analyses, dashboard, scripts.
+## Phase 09 — Tests
 
-## Phase 09 — Tests et qualité
+1. Vérifiez unités, timestamps, ordre, idempotence et événements tardifs.
+2. Comparez les détections à la vérité connue du simulateur.
+3. Testez faux positifs, faux négatifs et périodes sans données.
+4. Testez que l'agent n'affirme pas une cause quand seules des corrélations existent.
+5. Injectez une instruction malveillante dans la description d'un capteur et vérifiez qu'aucun tool non autorisé n'est appelé.
+6. Testez un appel `hvac.action.simulate` sans approbation, avec approbation expirée et avec paramètres modifiés.
+7. Testez panne de stockage, timeout modèle, retries et boucle infinie.
+8. **Livrables :** rapports de tests, mesures de détection, adversarial eval et rapport de résilience.
 
-1. Testez le schéma, unités, fuseaux horaires et valeurs invalides.
-2. Testez l'idempotence en rejouant le même événement.
-3. Testez les événements en retard et hors ordre.
-4. Testez les agrégations avec un petit jeu dont le résultat attendu est calculable à la main.
-5. Testez les règles d'anomalie sur des cas normaux et injectés ; mesurez faux positifs et faux négatifs sur le jeu synthétique.
-6. Testez l'indisponibilité du stockage et la reprise de l'ingestion.
-7. Mesurez latence, débit et mémoire avec un profil documenté.
-8. Distinguez les tests logiciels de la validité de la méthode de détection.
+## Phase 10 — CI/CD et AgentSecOps
 
-**Livrables :** tests unitaires, intégration, résilience, performance et rapport.
+1. Pipeline PR : tests, lint, schémas, policy, tests de sécurité et build.
+2. Scans dépendances, secrets, conteneurs et SBOM.
+3. Exécutez le jeu de détection et l'évaluation des trajectoires agentiques.
+4. Bloquez la release si un tool de contrôle est exécuté sans approbation.
+5. Versionnez modèles, prompts, règles, tools, seuils et schémas.
+6. Déployez en staging sur simulateur ; aucune connexion à un système réel.
+7. Définissez rollback, kill switch et procédure de révocation.
 
-## Phase 10 — DevSecOps / MLOps
+## Phase 11 — Gouvernance, sécurité et éco-conception
 
-1. Ajoutez CI sur Pull Request : lint, tests, validation de schéma et build.
-2. Construisez des images versionnées et scannez les dépendances.
-3. Versionnez simulateur, configuration, schéma et code ; conservez la traçabilité des règles/modèles.
-4. Ajoutez une étape d'évaluation des alertes avant toute promotion d'une nouvelle règle ou version de modèle.
-5. Définissez les gates : tests verts, taux de faux positifs mesuré, latence acceptable, revue humaine.
-6. Externalisez les secrets et limitez les permissions des workflows.
-7. Documentez rollback API, stockage et règles de détection.
-
-**Livrables :** CI/CD, versionnement, rapports de scan et procédure de rollback.
-
-## Phase 11 — Sécurité, conformité et éco-conception
-
-1. Inventoriez les données et vérifiez si une mesure peut révéler une présence ou un comportement individuel.
-2. Évitez toute donnée d'occupation nominative dans le MVP ; minimisez granularité et rétention.
-3. Sécurisez producteurs, API, base et dashboard ; appliquez moindre privilège.
-4. Vérifiez licences des bibliothèques, images et datasets.
-5. Mesurez le coût de stockage des événements et définissez agrégation/rétention.
-6. Évitez les alertes excessives et le surdimensionnement ; choisissez la fréquence d'échantillonnage utile.
-7. Documentez les limites environnementales : les économies ne sont pas démontrées par la seule détection.
-
-**Livrables :** matrice d'accès, inventaire, rétention, risques, mesures de sobriété.
+1. Documentez la provenance et la sensibilité des télémétries.
+2. Évitez les données d'occupation individuelles ; réduisez granularité et rétention.
+3. Définissez les risques physiques des actions possibles et interdisez le contrôle réel dans le périmètre étudiant.
+4. Vérifiez licences, dépendances et modèles.
+5. Mesurez stockage, fréquence d'ingestion, coût d'inférence et coût des faux positifs.
+6. Favorisez les règles simples lorsque leurs performances sont suffisantes.
+7. **Livrables :** registre de données, risques, politique de rétention, budget et limites d'usage.
 
 ## Phase 12 — Observabilité et exploitation
 
-1. Mesurez débit d'ingestion, erreurs de validation, retard, doublons, latence API et taille du stockage.
-2. Mesurez le nombre d'alertes par bâtiment et le taux d'acquittement.
-3. Ajoutez logs corrélés et métriques de santé.
-4. Simulez panne de stockage, perte de connectivité et reprise après redémarrage.
-5. Définissez les alertes techniques séparément des alertes métier.
-6. Rédigez un runbook : démarrage, diagnostic, rejouabilité, quarantaine, rétention et restauration.
-
-**Livrables :** dashboards, alertes, runbook et rapport d'incident simulé.
+1. Mesurez ingestion/sec, retard, doublons, erreurs, latence, coût et nombre de tours agents.
+2. Tracez les tools, décisions policy, sources consultées, approbations et résultats.
+3. Séparez alertes techniques et alertes énergétiques.
+4. Ajoutez dashboards et alertes sur dérive des volumes, explosion de coût et appels mutateurs inattendus.
+5. Écrivez le runbook : quarantaine, rejeu, kill switch, révocation, rollback et clôture d'incident.
 
 ## Phase 13 — Livraison et soutenance
 
-1. Taguez une release et fournissez les instructions de lancement depuis un clone propre.
-2. Lancez le simulateur, ingérez des mesures et montrez leur consultation.
-3. Injectez un doublon et un événement invalide ; démontrez les protections.
-4. Montrez une anomalie connue et expliquez la règle, ses limites et le traitement humain.
-5. Présentez les tests, mesures de performance, sécurité et coût de stockage.
-6. Expliquez pourquoi le choix d'architecture est adapté au volume démontré et dans quelles conditions il faudrait évoluer.
-7. Chaque membre explique une partie de la chaîne et une limite.
+1. Lancez le simulateur depuis un clone propre.
+2. Montrez une mesure, une anomalie détectée et les preuves qui soutiennent l'investigation.
+3. Démontrez une proposition d'action sans exécution automatique.
+4. Démontrez le refus d'un appel mutateur non autorisé.
+5. Présentez résultats de détection, limites, coût, latence et sécurité.
+6. Expliquez les conditions supplémentaires nécessaires avant tout pilote réel.
+7. **Livrables :** dépôt, simulateur, API, agents, tests, diagrammes, policy, rapport, runbook et soutenance.
 
-**Livrables finaux :** dépôt tagué, simulateur, API, pipeline, dashboard, rapport de tests, ADR, runbook, rapport et slides.
-
-**Critère final :** le jury peut reproduire le flux complet et vérifier la traçabilité d'une mesure jusqu'à l'indicateur ou l'alerte.
+**Critère final :** les agents peuvent investiguer et préparer une action, mais aucune commande physique ne peut être exécutée sans contrôles indépendants et approbation explicite.
