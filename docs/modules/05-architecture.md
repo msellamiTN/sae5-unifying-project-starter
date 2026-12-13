@@ -57,3 +57,41 @@ Chaque décision structurante doit documenter : contexte, forces, options, déci
 ## Atelier de conception
 
 Produire deux alternatives, un diagramme de contexte commun, une matrice pondérée, deux ADR, une vue de composants et un diagramme de déploiement. Faire une revue avec un autre groupe.
+
+
+## Exemple fil rouge — architecture de référence Agentic AI
+
+Une architecture Agentic AI doit rendre visibles les frontières de confiance et séparer raisonnement probabiliste et autorité d'exécution.
+
+~~~mermaid
+flowchart TB
+  U[Utilisateur] --> UI[Interface / API]
+  UI --> AUTH[Identity & Access]
+  AUTH --> ORCH[Agent Orchestrator]
+  ORCH <--> LLM[LLM adapter]
+  ORCH --> TG[Secure Tool Gateway]
+  TG --> PE[Policy Engine]
+  PE -->|allow / deny / approval| TOOLS[Tools métier limités]
+  TOOLS --> SYS[APIs / données métier]
+  ORCH --> AUD[Audit & telemetry]
+  TG --> AUD
+  PE --> AUD
+  HUMAN[Approbateur humain] --> PE
+~~~
+
+### Instanciation sur les trois projets
+
+- **CampusFlow :** l'orchestrateur appelle search_rooms, puis prépare une proposition ; confirm_booking exige une approbation liée à l'utilisateur, au créneau et à la ressource.
+- **StudentPulse :** le moteur RAG applique les ACL avant restitution ; les agents de synthèse ne peuvent pas élargir le périmètre d'accès ; la sortie inclut les références et l'incertitude.
+- **GreenCampus :** les tools lisent des télémétries et créent des propositions ; aucun tool d'actionneur n'est exposé dans le MVP.
+
+### Arbitrages d'architecture à documenter
+
+1. Workflow déterministe ou agent autonome limité ?
+2. Un agent ou plusieurs agents spécialisés ?
+3. Mémoire éphémère ou persistante ? Quelle durée et quel droit d'accès ?
+4. RAG avec filtrage ACL à la récupération ou après récupération ? Le filtrage doit empêcher la fuite avant génération.
+5. Approbation humaine synchrone ou asynchrone ?
+6. Quel comportement en cas d'indisponibilité du LLM ou du Policy Engine ?
+
+**Activité :** produire le diagramme de contexte, composants, séquence nominale, séquence de refus, déploiement et modèle de menace. Ajouter un ADR pour chaque décision structurante. Référence : [architecture Agentic commune](../agentic-engineering/index.md).
