@@ -41,3 +41,37 @@ Fiche dataset, script reproductible, baseline, rapport d'évaluation, analyse d'
 
 ## Limites
 Un score de drift n'est pas une preuve de baisse d'utilité. Un score élevé ne démontre pas une causalité. La validité dépend du protocole, de la population et de l'usage réel.
+
+
+## Exemple fil rouge IADS — données, RAG et évaluation des agents
+
+Un agent qui produit une réponse plausible n'est pas nécessairement correct. L'équipe doit mesurer la qualité des données, des récupérations documentaires et des réponses générées.
+
+### StudentPulse : chaîne de preuve
+
+~~~mermaid
+flowchart LR
+  SRC[Sources académiques autorisées] --> ACL[Filtrage d'accès]
+  ACL --> ING[Ingestion / validation]
+  ING --> IDX[Index documentaire]
+  Q[Question conseiller] --> RET[Retriever]
+  IDX --> RET
+  RET --> EV[Evidence set]
+  EV --> AG[Briefing Agent]
+  AG --> OUT[Synthèse + citations + limites]
+  OUT --> HUMAN[Validation conseiller]
+~~~
+
+### Évaluation à séparer
+
+- **Données :** complétude, validité, fraîcheur, doublons, provenance.
+- **Récupération :** recall@k, précision des passages, respect des ACL.
+- **Génération :** fidélité aux sources, exactitude des citations, pertinence, abstention.
+- **Système :** latence, coût, taux d'erreur et stabilité.
+- **Sécurité :** fuite inter-cohortes, injection dans documents, extraction de données sensibles.
+
+Comparer une baseline sans LLM (requêtes SQL + modèle de rapport) avec RAG et agent orchestré. Utiliser un jeu d'évaluation versionné, des questions attendues et des sources de référence. Ne pas faire passer une évaluation subjective unique pour une preuve de fiabilité.
+
+**Activité IADS :** créer un jeu de 20 questions synthétiques, annoter les sources attendues, mesurer la récupération, évaluer les citations et tester l'abstention en absence de preuve.
+
+**Livrable :** fiche dataset, pipeline reproductible, rapport d'évaluation, exemples d'erreurs, Model Card ou fiche système et politique de conservation des traces.
