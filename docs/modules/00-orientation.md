@@ -37,3 +37,20 @@ En 90 secondes, expliquez :
 5. ce que vous ignorez encore.
 
 Ne présentez pas encore la pile technologique.
+
+
+## Fil rouge du cours — trois applications Agentic AI
+
+Les modules alimentent trois projets développés tout au long du semestre.
+
+| Projet | Problème métier | Agents principaux | Garde-fou essentiel |
+|---|---|---|---|
+| **CampusFlow** (GLSI) | Rechercher et réserver une salle | Intake, Availability, Booking | Confirmation explicite avant réservation |
+| **StudentPulse** (IADS) | Préparer une synthèse académique sourcée | Data Quality, Analytics, Evidence/RAG, Briefing | Accès au périmètre autorisé et validation humaine |
+| **GreenCampus** (GLSI + IADS) | Détecter des anomalies énergétiques et proposer des actions | Telemetry, Anomaly, Investigation, Action Planner | Aucune commande physique exécutée par l'agent |
+
+À chaque module, les équipes travaillent sur leur scénario attribué et observent les deux autres pour comparer les choix d'ingénierie. Les trois projets suivent la même démarche, mais leurs données, risques, critères de réussite et architectures diffèrent.
+
+**Règle commune :** le LLM interprète et propose ; les composants déterministes vérifient les droits et les règles métier ; les outils n'exécutent que les opérations autorisées ; une validation humaine est exigée pour toute action à impact.
+
+Parcours : [Scénarios complets](../scenarios/index.md) · [Méthode Agentic Engineering](../agentic-engineering/index.md) · [Sécurité AgentSecOps](../agentic-engineering/security-devsecops.md) · [Code de démarrage](https://github.com/msellamiTN/sae5-unifying-project-starter/tree/main/examples/agentic).
