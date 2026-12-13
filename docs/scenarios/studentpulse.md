@@ -13,6 +13,8 @@ Construire une application agentique qui aide un conseiller habilité à explore
 
 **Stack possible :** Python 3.12, Pandas, scikit-learn pour baseline facultative, FastAPI, Pydantic, PostgreSQL, pytest. Le modèle est interchangeable ; les données du TP sont synthétiques.
 
+**Code de départ exécutable :** [StudentPulse Agent — source et tests](https://github.com/msellamiTN/sae5-unifying-project-starter/tree/main/examples/agentic/studentpulse) · [catalogue des tools](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/studentpulse/tool-catalog.yaml).
+
 ## Architecture cible
 
 ![StudentPulse Agent architecture](../assets/diagrams/studentpulse-agent.svg)
