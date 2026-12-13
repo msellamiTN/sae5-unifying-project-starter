@@ -1,0 +1,27 @@
+version: 1
+tools:
+  - name: dataset.profile
+    mode: read
+    risk: medium
+    scopes: [dataset:profile:authorized]
+    approval: none
+    output: aggregate_only
+  - name: metrics.query_aggregate
+    mode: read
+    risk: high
+    scopes: [metrics:aggregate:read]
+    approval: none
+    output: aggregate_only
+  - name: knowledge.search
+    mode: read
+    risk: high
+    scopes: [knowledge:read:authorized]
+    approval: none
+    enforce_document_acl: true
+  - name: briefing.prepare
+    mode: prepare
+    risk: medium
+    scopes: [briefing:prepare]
+    approval: none
+    human_review_required: true
+  # No grade, admission, exclusion, sanction or autonomous messaging tool.
