@@ -67,7 +67,7 @@ Le cours est maintenant centré sur la conception et la réalisation de **vérit
 - [Méthode Agentic AI commune](../agentic-engineering/index.md)
 - [Sécurité Agentic AI et AgentSecOps](../agentic-engineering/security-devsecops.md)
 - [Évaluation et observabilité](../agentic-engineering/evaluation-observability.md)
-- [Starter code — Tool Gateway sécurisé](../https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/common/README.md)
+- [Starter code — Tool Gateway sécurisé](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/common/README.md)
 - [A — CampusFlow Agent](campusflow.md)
 - [B — StudentPulse Agent](studentpulse.md)
 - [C — GreenCampus EnergyOps](greencampus.md)
