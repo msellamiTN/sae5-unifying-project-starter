@@ -14,6 +14,8 @@ Construire une plateforme multi-agent qui surveille des télémétries synthéti
 
 **Stack possible :** Python 3.12, FastAPI, PostgreSQL/TimescaleDB ou stockage relationnel, Pandas, pytest, Docker Compose, OpenTelemetry. Les mesures sont générées par un simulateur déterministe.
 
+**Code de départ exécutable :** [GreenCampus EnergyOps — source et tests](https://github.com/msellamiTN/sae5-unifying-project-starter/tree/main/examples/agentic/greencampus) · [catalogue des tools](https://github.com/msellamiTN/sae5-unifying-project-starter/blob/main/examples/agentic/greencampus/tool-catalog.yaml).
+
 ## Architecture cible
 
 ![GreenCampus EnergyOps architecture](../assets/diagrams/greencampus-energyops.svg)
