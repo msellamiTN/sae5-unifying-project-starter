@@ -46,3 +46,27 @@ flowchart LR
   C -->|Blocked| F[Blocked + owner]
   F --> C
 ```
+
+
+## Exemple fil rouge — piloter un projet Agentic AI en Scrum
+
+Créer des stories verticales qui traversent interface, orchestrateur, policy, tools et tests. Ne pas organiser le backlog uniquement par « développer l'agent 1 », « développer l'agent 2 ».
+
+### Exemples de stories
+
+- **CampusFlow :** en tant qu'étudiant, je peux consulter les créneaux disponibles ; le système ne révèle pas les réservations auxquelles je n'ai pas accès.
+- **StudentPulse :** en tant que conseiller autorisé, je peux demander une synthèse d'un groupe autorisé ; chaque affirmation est liée à une source consultable.
+- **GreenCampus :** en tant qu'opérateur, je peux recevoir une proposition d'investigation ; aucune action sur un équipement n'est déclenchée sans approbation et mécanisme externe autorisé.
+
+### Definition of Done spécifique
+
+Une story Agentic AI n'est terminée que si :
+- les critères métier sont testés ;
+- les appels d'outils passent par le contrôle d'autorisation ;
+- les cas de refus et d'abstention sont testés ;
+- les prompts/configurations sont versionnés sans secrets ;
+- les traces sont corrélées et ne divulguent pas de données sensibles ;
+- les tests adversariaux pertinents sont exécutés ;
+- la documentation et la démonstration sont à jour.
+
+**Activité :** construire un Product Backlog de 12 à 20 stories, ordonné par valeur et risque. Prévoir au moins un sprint consacré à la réduction des risques techniques et de sécurité.
