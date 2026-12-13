@@ -40,3 +40,23 @@ Candidats possibles à étudier : Power BI, Tableau, Metabase, Apache Superset, 
 ## Livrable
 
 Tableau comparatif de cinq solutions minimum, bibliographie annotée, synthèse des limites et gap analysis. Chaque affirmation importante doit être reliée à une source.
+
+
+## Exemple fil rouge — comparer les approches Agentic AI
+
+L'état de l'art doit comparer les approches simples et agentiques, pas seulement les frameworks à la mode.
+
+| Approche | CampusFlow | StudentPulse | GreenCampus |
+|---|---|---|---|
+| Workflow déterministe | Parcours de réservation fixe | Pipeline de calcul et rapport | Seuils et règles d'alerte |
+| RAG / recherche | FAQ et règles de réservation | Recherche documentaire avec citations | Recherche de procédures techniques |
+| Agent avec tools | Interprétation de demande + outils de disponibilité | Synthèse contrôlée de résultats autorisés | Investigation et proposition d'action |
+| Multi-agent | Séparation intake/recherche/réservation | Séparation qualité/analyse/preuves/synthèse | Séparation télémétrie/anomalie/investigation |
+
+### Critères de comparaison
+
+Comparer au minimum : qualité de réponse, robustesse, coût par tâche, latence, observabilité, facilité de test, contrôle des tools, isolation des données, réversibilité du fournisseur et complexité opérationnelle.
+
+**Activité :** pour le scénario choisi, comparer un workflow sans LLM, un agent unique avec tools et une architecture multi-agent. Définir un jeu de tâches représentatives et un protocole d'évaluation identique. Le multi-agent n'est retenu que si un gain mesuré justifie sa complexité.
+
+**Livrable :** tableau comparatif, sources datées, prototype ou preuve de faisabilité et ADR justifiant l'approche retenue.
