@@ -1,0 +1,100 @@
+site_name: Unifying Capstone Project
+site_description: ECUE U5.4.1 — SAÉ 5 | S5 GLSI & IADS
+site_author: Équipe pédagogique
+site_url: https://msellamitn.github.io/sae5-unifying-project-starter/
+repo_url: https://github.com/msellamiTN/sae5-unifying-project-starter
+repo_name: sae5-unifying-project-starter
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: fr
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - search.suggest
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Passer en mode sombre
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Passer en mode clair
+
+plugins:
+  - search
+  - mermaid2
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid
+
+nav:
+  - Accueil: index.md
+  - Parcours:
+      - Roadmap 15 semaines: roadmap.md
+      - Guide étudiant: student-handbook.md
+      - Guide enseignant: instructor-handbook.md
+      - Évaluation: assessment.md
+      - Standards: engineering-standards.md
+      - Glossaire: glossary.md
+  - Modules:
+      - 00 · Orientation: modules/00-orientation.md
+      - 01 · Découverte du problème: modules/01-problem-discovery.md
+      - 02 · Ingénierie des exigences: modules/02-requirements.md
+      - 03 · État de l'art: modules/03-state-of-the-art.md
+      - 04 · Scrum et pilotage: modules/04-project-management.md
+      - 05 · Architecture: modules/05-architecture.md
+      - 06 · GLSI — Systèmes distribués: modules/06-glsi-distributed-systems.md
+      - 07 · IADS — Data & AI: modules/07-iads-data-ai.md
+      - 08 · Implémentation: modules/08-implementation.md
+      - 09 · Tests et qualité: modules/09-testing-quality.md
+      - 10 · DevSecOps & MLOps: modules/10-devsecops-mlops.md
+      - 11 · Conformité et éco-conception: modules/11-compliance-eco-design.md
+      - 12 · Observabilité & exploitation: modules/12-observability-operations.md
+      - 13 · Livraison et soutenance: modules/13-delivery-defense.md
+  - Labs:
+      - Catalogue: labs/index.md
+      - Lab 01 — Discovery: labs/lab-01-discovery.md
+      - Lab 02 — Requirements: labs/lab-02-requirements.md
+      - Lab 03 — Architecture: labs/lab-03-architecture.md
+      - Lab 04 — CI & Quality: labs/lab-04-ci-quality.md
+      - Lab 05 — GLSI: labs/lab-05-glsi.md
+      - Lab 06 — IADS: labs/lab-06-iads.md
+      - Lab 07 — Compliance & Eco: labs/lab-07-compliance-eco.md
+  - Cas et exemples:
+      - Smart Campus: examples/smart-campus-case.md
+      - Architecture GLSI: examples/glsi-reference-architecture.md
+      - Architecture IADS: examples/iads-reference-architecture.md
+  - Modèles:
+      - Charte projet: templates/project-charter.md
+      - Registre des exigences: templates/requirements-register.csv
+      - ADR: templates/adr-template.md
+      - Registre des risques: templates/risk-register.csv
+      - Plan de tests: templates/test-plan.md
+      - Model Card: templates/model-card.md
+      - Sprint Review: templates/sprint-review.md
