@@ -53,3 +53,28 @@ Une exigence relie : source → besoin → conception → code/configuration →
 ## Atelier
 
 Rédiger au moins huit exigences fonctionnelles et huit non fonctionnelles. Pour chacune : origine, priorité, critère d'acceptation et méthode de vérification. Faire relire par une personne jouant le rôle du commanditaire.
+
+
+## Exemple fil rouge — exigences d'une application Agentic AI
+
+Les exigences doivent couvrir les agents, les outils et les contrôles autour du modèle. Une exigence « l'agent doit être intelligent » n'est ni testable ni acceptable.
+
+| ID | Scénario | Exigence vérifiable (exemple) | Vérification |
+|---|---|---|---|
+| CF-SEC-01 | CampusFlow | Une réservation ne peut être créée sans approbation explicite liée à la demande et à son contenu | Test API : absence, expiration et altération de l'approbation |
+| SP-DATA-01 | StudentPulse | Une requête hors du périmètre autorisé ne retourne aucune donnée individuelle | Tests d'autorisation négatifs |
+| GC-SAFE-01 | GreenCampus | L'agent ne possède aucune capacité d'appel direct aux actionneurs physiques | Inspection des tools + test d'intégration |
+
+### Exigences Agentic AI à ajouter au registre
+
+- **Identité :** chaque utilisateur et service possède une identité vérifiable.
+- **Autorisation :** chaque appel d'outil est contrôlé côté serveur selon principal, rôle, scope et ressource.
+- **Validation :** arguments d'outils validés par schéma strict ; champs inconnus rejetés.
+- **Traçabilité :** chaque appel et décision de policy possède un identifiant de corrélation et une trace d'audit minimisée.
+- **Résistance aux entrées hostiles :** les instructions contenues dans des documents récupérés ne peuvent pas modifier les politiques système.
+- **Maîtrise des actions :** les mutations sont bloquées ou soumises à approbation selon leur impact.
+- **Limites :** l'agent doit pouvoir s'abstenir lorsque les preuves ou permissions manquent.
+
+**Activité :** écrire pour votre scénario 5 exigences fonctionnelles, 5 exigences de sécurité et 3 exigences de qualité spécifiques aux agents. Associer à chacune un critère d'acceptation et un test négatif.
+
+**Livrable :** registre enrichi et matrice de traçabilité exigence → composant → test → preuve. Voir [CampusFlow](../scenarios/campusflow.md), [StudentPulse](../scenarios/studentpulse.md) et [GreenCampus](../scenarios/greencampus.md).
