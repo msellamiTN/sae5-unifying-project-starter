@@ -1,77 +1,73 @@
-# Les trois projets fil rouge — apprendre en construisant
+# Trois projets Agentic AI — apprendre en construisant
 
-Le cours se travaille à partir de trois projets complets. Chaque équipe choisit un scénario proche de son sujet, suit les mêmes phases d'ingénierie, puis remplace progressivement les hypothèses pédagogiques par ses propres observations, exigences, données et décisions.
+Le cours est maintenant centré sur la conception et la réalisation de **véritables applications Agentic AI**. Chaque scénario contient une architecture multi-agent, des outils métier contrôlés, un orchestrateur, une policy gateway, des tests adversariaux et une validation humaine adaptée au risque.
 
-> **Règle pédagogique :** les scénarios sont des guides de réalisation, pas des solutions à copier. Les choix techniques proposés sont des points de départ. Chaque équipe doit les justifier avec ses contraintes et ses preuves.
+> Les agents proposent, analysent et préparent. Le code métier et les politiques serveur autorisent ou refusent. Les actions à impact restent soumises à une approbation explicite.
 
-## Choisir son scénario
+## Choisir son projet fil rouge
 
-| Scénario | Parcours dominant | Produit à construire | Compétences mises en pratique |
+| Projet | Parcours | Application Agentic AI | Agentic capabilities |
 |---|---|---|---|
-| A — CampusFlow | GLSI | Application de réservation de salles et de gestion des disponibilités | API, identité, règles métier, concurrence, résilience, CI/CD |
-| B — StudentPulse | IADS | Pipeline analytique et aide à l'identification de besoins d'accompagnement | qualité des données, analyse, baseline ML, évaluation, explicabilité, MLOps |
-| C — GreenCampus | GLSI + IADS | Plateforme de suivi énergétique et détection d'anomalies | ingestion IoT simulée, séries temporelles, API, analytics/ML, observabilité |
+| A — CampusFlow Agent | GLSI | Assistant multi-agent de réservation de salles | extraction d'intention, clarification, recherche d'outils, réservation sous approbation |
+| B — StudentPulse Agent | IADS | Assistant d'analyse et de préparation de synthèses d'accompagnement | data quality agent, analytics agent, evidence/RAG agent, briefing sourcé et revue humaine |
+| C — GreenCampus EnergyOps | GLSI + IADS | Agents d'investigation énergétique et de proposition d'actions | telemetry agent, anomaly agent, investigation, action planner, validation opérateur |
+
+## Ce que chaque scénario doit produire
+
+- Un produit logiciel exécutable ou une démonstration reproductible.
+- Une architecture multi-agent et ses diagrammes de composants.
+- Des diagrammes de séquence Mermaid et des diagrammes SVG.
+- Un orchestrateur avec états, budgets, limites et mécanisme d'arrêt.
+- Un catalogue de tools typés, avec scopes et niveau de risque.
+- Un Tool Gateway et un Policy Engine côté serveur.
+- Des prompts et sorties structurés, versionnés.
+- Des tests unitaires, d'intégration, de sécurité et d'évaluation agentique.
+- Un pipeline CI/CD avec gates AgentSecOps.
+- Des traces, métriques, coûts, runbook et démonstration.
 
 ## Les 14 phases communes
 
-Chaque scénario déroule les mêmes phases. Les livrables deviennent progressivement les éléments du dossier final.
-
-1. Orientation et constitution de l'équipe.
-2. Découverte du problème et investigation.
-3. Ingénierie des exigences.
-4. État de l'art et comparaison de l'existant.
-5. Pilotage Scrum et planification.
-6. Architecture et décisions techniques.
-7. Spécialisation GLSI / IADS / hybride.
-8. Préparation du dépôt et de l'environnement.
-9. Implémentation par incréments verticaux.
-10. Tests, qualité et validation.
-11. DevSecOps / MLOps et automatisation.
-12. Conformité, sécurité des données et éco-conception.
-13. Observabilité et exploitation.
+1. Cadrage Agentic AI, équipe et Definition of Done.
+2. Découverte du problème, des acteurs et des risques.
+3. Exigences fonctionnelles, non fonctionnelles et agentiques.
+4. État de l'art et justification de l'approche agentique.
+5. Scrum, backlog et planification des incréments.
+6. Architecture multi-agent, contrats, état et séquences.
+7. Conception métier GLSI / IADS et sécurité.
+8. Environnement reproductible, données et secrets.
+9. Implémentation pas à pas du premier vertical slice.
+10. Tests fonctionnels, robustesse et red team.
+11. CI/CD, AgentSecOps et promotion contrôlée.
+12. Gouvernance, conformité et éco-conception.
+13. Observabilité, coûts et exploitation.
 14. Livraison, démonstration et soutenance.
 
-## Comment travailler une phase
+## Méthode de travail par phase
 
-Pour chaque phase, l'équipe doit suivre la boucle ci-dessous :
+1. Lire le but, les prérequis et le critère de sortie.
+2. Exécuter les étapes dans l'ordre dans le dépôt de l'équipe.
+3. Étudier les diagrammes et contrats fournis.
+4. Implémenter le composant demandé et ses tests.
+5. Exécuter le scénario nominal puis les cas négatifs.
+6. Conserver les preuves : commits, logs expurgés, tests, décisions et captures utiles.
+7. Adapter les choix au sujet réel et justifier toute différence.
 
-1. **Comprendre :** lire l'objectif et les critères de sortie.
-2. **Observer :** collecter les faits nécessaires ; distinguer faits, hypothèses et inconnues.
-3. **Réaliser :** exécuter les étapes du scénario dans son dépôt.
-4. **Adapter :** remplacer les exemples par les informations de son projet.
-5. **Vérifier :** exécuter les contrôles et conserver les preuves.
-6. **Décider :** consigner les arbitrages importants dans un ADR ou une décision d'équipe.
-7. **Faire relire :** demander une revue à un autre membre ou à une autre équipe.
+## Sécurité by design
 
-## Dossier de travail conseillé
+- Le modèle n'est jamais une autorité d'accès.
+- Les outils sont allowlistés, typés et contrôlés côté serveur.
+- Les données récupérées sont non fiables et ne peuvent pas remplacer les politiques.
+- Les droits sont limités par utilisateur, rôle, tenant, ressource et environnement.
+- Les actions à impact exigent une approbation liée aux paramètres exacts.
+- Les budgets, quotas, timeouts et kill switch sont obligatoires.
+- Une action critique non autorisée constitue un défaut bloquant.
 
-Créer ces répertoires dès le début du projet :
+## Ressources
 
-```text
-project/
-├── README.md
-├── docs/
-│   ├── 01-discovery/
-│   ├── 02-requirements/
-│   ├── 03-state-of-art/
-│   ├── 04-project-management/
-│   ├── 05-architecture/
-│   ├── 06-design-specialty/
-│   ├── 07-implementation/
-│   ├── 08-quality/
-│   ├── 09-operations/
-│   └── decisions/
-├── src/
-├── tests/
-├── data/                 # données synthétiques/autorisées seulement
-├── scripts/
-└── .github/workflows/
-```
-
-## Règle de progression
-
-Ne pas passer à la phase suivante uniquement parce que le temps est écoulé. Passer lorsque les critères de sortie sont satisfaits ou lorsque les écarts sont explicitement enregistrés avec un plan de remédiation.
-
-- [Scénario A — CampusFlow (GLSI)](campusflow.md)
-- [Scénario B — StudentPulse (IADS)](studentpulse.md)
-- [Scénario C — GreenCampus (hybride)](greencampus.md)
+- [Méthode Agentic AI commune](../agentic-engineering/index.md)
+- [Sécurité Agentic AI et AgentSecOps](../agentic-engineering/security-devsecops.md)
+- [Évaluation et observabilité](../agentic-engineering/evaluation-observability.md)
+- [Starter code — Tool Gateway sécurisé](../../examples/agentic/common/README.md)
+- [A — CampusFlow Agent](campusflow.md)
+- [B — StudentPulse Agent](studentpulse.md)
+- [C — GreenCampus EnergyOps](greencampus.md)
