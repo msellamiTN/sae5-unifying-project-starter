@@ -1,0 +1,31 @@
+version: 1
+tools:
+  - name: rooms.search
+    mode: read
+    risk: low
+    scopes: [rooms:read]
+    approval: none
+    max_calls_per_task: 5
+    timeout_seconds: 3
+  - name: availability.check
+    mode: read
+    risk: low
+    scopes: [rooms:read]
+    approval: none
+    max_calls_per_task: 5
+    timeout_seconds: 3
+  - name: reservations.prepare
+    mode: prepare
+    risk: medium
+    scopes: [reservations:prepare]
+    approval: none
+    max_calls_per_task: 2
+    timeout_seconds: 3
+  - name: reservations.confirm
+    mode: write
+    risk: high
+    scopes: [reservations:write]
+    approval: explicit_user_confirmation
+    idempotent: true
+    max_calls_per_task: 1
+    timeout_seconds: 5
