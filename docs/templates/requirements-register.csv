@@ -1,0 +1,3 @@
+id,type,statement,source,priority,acceptance_criteria,verification_method,owner,status,related_test
+EF-001,functional,"Un utilisateur autorisé consulte son périmètre","Interview U1",Must,"Résultat conforme au périmètre et accès non autorisé refusé","API integration test","Team","Proposed","TST-001"
+ENF-001,security,"Les accès sont limités selon rôle et périmètre","Security stakeholder",Must,"Scénarios autorisés et interdits passent","Authorization tests","Team","Proposed","TST-002"

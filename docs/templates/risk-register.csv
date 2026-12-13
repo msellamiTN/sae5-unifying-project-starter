@@ -1,0 +1,3 @@
+id,description,probability_1_5,impact_1_5,score,mitigation,owner,trigger,status
+R-001,Source de données indisponible,3,5,15,Tester accès tôt et prévoir données synthétiques,Data lead,Accès refusé,Open
+R-002,Échec intégration,3,4,12,Contrats et tests intégration précoces,Tech lead,Test contrat échoue,Open
